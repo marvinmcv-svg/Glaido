@@ -8,7 +8,8 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::sec1::ToSec1Point;
+use p256::elliptic_curve::Generate;
 use p256::pkcs8::{EncodePrivateKey, LineEnding};
 use serde_json::json;
 use tower::ServiceExt;
@@ -23,9 +24,9 @@ struct TestKey {
 
 /// A fresh P-256 key per test run, so no private key lives in the repo.
 fn test_key(kid: &str) -> TestKey {
-    let sk = p256::SecretKey::random(&mut rand_core::OsRng);
+    let sk = p256::SecretKey::generate();
     let pem = sk.to_pkcs8_pem(LineEnding::LF).unwrap().to_string();
-    let point = sk.public_key().to_encoded_point(false);
+    let point = sk.public_key().to_sec1_point(false);
     let jwks: JwkSet = serde_json::from_value(json!({ "keys": [{
         "kty": "EC", "crv": "P-256", "alg": "ES256", "use": "sig", "kid": kid,
         "x": URL_SAFE_NO_PAD.encode(point.x().unwrap()),

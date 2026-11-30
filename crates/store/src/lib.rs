@@ -281,7 +281,10 @@ impl Store {
     }
 
     fn migrate(&self) -> Result<(), StoreError> {
-        let version: usize = self.conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        let version = self
+            .conn
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))?
+            .max(0) as usize;
         for (i, sql) in MIGRATIONS.iter().enumerate().skip(version) {
             let tx = self.conn.unchecked_transaction()?;
             tx.execute_batch(sql)?;

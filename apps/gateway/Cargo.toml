@@ -25,7 +25,6 @@ futures-util = "0.3"
 tokio-tungstenite = "0.27"
 wiremock = "0.6"
 base64 = "0.22"
-p256 = { version = "0.13", features = ["pkcs8", "pem"] }
-rand_core = { version = "0.6", features = ["getrandom"] }
+p256 = { version = "0.14", features = ["pkcs8", "pem", "getrandom"] }
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }

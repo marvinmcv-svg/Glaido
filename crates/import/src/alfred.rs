@@ -95,7 +95,10 @@ pub fn parse(data: &[u8]) -> Result<Parsed, ImportError> {
         let mut f = zip
             .by_index(i)
             .map_err(|e| ImportError::malformed(Format::Alfred, e.to_string()))?;
-        let name = f.name().to_owned();
+        let name = f
+            .name()
+            .map_err(|e| ImportError::malformed(Format::Alfred, e.to_string()))?
+            .into_owned();
         let base = name.rsplit('/').next().unwrap_or(&name).to_owned();
         let wanted = !f.is_dir()
             && !name.starts_with("__MACOSX/")
